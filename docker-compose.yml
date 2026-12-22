@@ -1,0 +1,47 @@
+x-book-environment: &book-environment
+  DB_USER: ${DB_USER}
+  SPRING_PROFILES_ACTIVE: docker
+  DB_PASSWORD: ${DB_PASSWORD:?Renseigner DB_PASSWORD}
+  SERVER_ADDRESS: 127.0.0.1
+  JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+
+x-book-service: &book
+  image: localhost/microtp27-book:1.0
+  network_mode: host
+  depends_on:
+    pricing-service:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:$${SERVER_PORT}/actuator/health"]
+    interval: 4s
+    timeout: 3s
+    retries: 20
+
+services:
+  pricing-service:
+    build: ./pricing-service
+    network_mode: host
+    environment:
+      SERVER_ADDRESS: 127.0.0.1
+      JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8082/actuator/health"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+  book-service-1:
+    <<: *book
+    build: ./book-service
+    environment:
+      <<: *book-environment
+      SERVER_PORT: 8081
+  book-service-2:
+    <<: *book
+    environment:
+      <<: *book-environment
+      SERVER_PORT: 8083
+  book-service-3:
+    <<: *book
+    environment:
+      <<: *book-environment
+      SERVER_PORT: 8084

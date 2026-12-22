@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:mariadb://127.0.0.1:3306/bookdb_tp27
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+pricing:
+  base-url: http://127.0.0.1:8082
